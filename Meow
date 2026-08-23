@@ -1,32 +1,97 @@
-**Difficulty:** Very Easy
-**Operating System:** Linux
-**Platform:** Hack The Box
-**Machine:** Meow
+Yep bro — for GitHub, I’d make it **clean, professional, and portfolio-style**, with proper sections, commands, methodology, and a clear attack path. Also, I’d avoid copying HTB’s wording verbatim; this is written as your own technical documentation.
 
-## 1. Introduction
+# Hack The Box — Meow
 
-Meow is a Very Easy Linux machine from Hack The Box's Starting Point. The purpose of this machine is to introduce the basic process of connecting to the HTB network, testing connectivity, performing port enumeration, identifying a running service, and obtaining remote access to the target.
+![Hack The Box](https://img.shields.io/badge/Hack%20The%20Box-Meow-green)
+![Difficulty](https://img.shields.io/badge/Difficulty-Very%20Easy-brightgreen)
+![OS](https://img.shields.io/badge/OS-Linux-blue)
+![Category](https://img.shields.io/badge/Category-Starting%20Point-orange)
 
-The machine is particularly useful for beginners because the attack path is straightforward and demonstrates the importance of identifying exposed services and insecure authentication.
-
----
-
-## 2. Connecting to the HTB Network
-
-Before interacting with the target, the attacking machine must be connected to the Hack The Box network.
-
-HTB provides two primary options:
-
-* **Pwnbox** — a browser-based environment containing the tools required for the labs.
-* **OpenVPN** — allows a local machine to connect to the HTB lab network.
-
-For this machine, the target must be reachable through the HTB network before enumeration can begin.
+> A beginner-friendly Hack The Box machine demonstrating basic network enumeration, service identification, Telnet access, and Linux privilege concepts.
 
 ---
 
-## 3. Task 1 — Virtual Machine
+## Table of Contents
 
-The first task asks what **VM** stands for.
+* [Overview](#overview)
+* [Objectives](#objectives)
+* [Lab Setup](#lab-setup)
+* [Task 1 — Virtual Machine](#task-1--virtual-machine)
+* [Task 2 — Terminal](#task-2--terminal)
+* [Task 3 — VPN Connection](#task-3--vpn-connection)
+* [Task 4 — Connectivity Testing](#task-4--connectivity-testing)
+* [Task 5 — Port Scanning](#task-5--port-scanning)
+* [Task 6 — Service Identification](#task-6--service-identification)
+* [Task 7 — Telnet Authentication](#task-7--telnet-authentication)
+* [Root Access](#root-access)
+* [Flag Retrieval](#flag-retrieval)
+* [Attack Chain](#attack-chain)
+* [Security Analysis](#security-analysis)
+* [Mitigations](#mitigations)
+* [Key Takeaways](#key-takeaways)
+* [Conclusion](#conclusion)
+
+---
+
+# Overview
+
+**Meow** is a **Very Easy Linux machine** from Hack The Box's Starting Point collection.
+
+The machine is designed to introduce fundamental penetration-testing concepts rather than advanced exploitation. The primary workflow involves:
+
+1. Connecting to the HTB lab network.
+2. Verifying connectivity to the target.
+3. Performing network reconnaissance.
+4. Identifying an exposed Telnet service.
+5. Connecting to the service.
+6. Testing authentication.
+7. Obtaining a root shell.
+8. Retrieving the flag from the root user's home directory.
+
+---
+
+# Objectives
+
+The main objectives of this machine are:
+
+* Understand the basic HTB lab environment.
+* Establish a VPN connection to the target network.
+* Perform basic network reconnaissance.
+* Identify open ports and running services.
+* Understand the purpose of Telnet.
+* Obtain remote shell access.
+* Identify the security implications of weak authentication.
+* Retrieve the root flag.
+
+---
+
+# Lab Setup
+
+The assessment was performed from a Linux-based attack environment connected to the Hack The Box network.
+
+### Tools Used
+
+| Tool        | Purpose                                 |
+| ----------- | --------------------------------------- |
+| OpenVPN     | Connect to the HTB lab network          |
+| `ping`      | Test network connectivity               |
+| Nmap        | Discover open ports and services        |
+| Telnet      | Connect to the exposed Telnet service   |
+| Linux shell | Perform post-authentication enumeration |
+
+### Target
+
+```text
+Target IP: <TARGET_IP>
+```
+
+> Replace `<TARGET_IP>` with the IP address assigned to your Meow machine.
+
+---
+
+# Task 1 — Virtual Machine
+
+The first task introduces the concept of isolated environments used by platforms such as Hack The Box.
 
 **Answer:**
 
@@ -34,13 +99,13 @@ The first task asks what **VM** stands for.
 Virtual Machine
 ```
 
-A virtual machine is a software-based computer that runs inside another physical or virtual computer. HTB uses isolated virtual environments to safely host vulnerable machines for security testing.
+A virtual machine is a software-defined computer that operates within a host system. Vulnerable machines can be isolated in virtual environments, allowing security testing to be performed safely.
 
 ---
 
-## 4. Task 2 — Command-Line Tool
+# Task 2 — Terminal
 
-The second task asks which tool is used to interact with the operating system through the command line.
+The second task asks about the interface used to interact with the operating system through commands.
 
 **Answer:**
 
@@ -48,13 +113,21 @@ The second task asks which tool is used to interact with the operating system th
 Terminal
 ```
 
-A terminal provides a command-line interface through which commands can be executed. It can also be used to start tools and establish the VPN connection required to access HTB machines.
+A terminal provides a command-line interface through which commands and security tools can be executed.
+
+For example:
+
+```bash
+whoami
+pwd
+ls
+```
 
 ---
 
-## 5. Task 3 — VPN Service
+# Task 3 — VPN Connection
 
-The third task asks which service is used to establish the VPN connection to HTB labs.
+The HTB lab network can be accessed using OpenVPN.
 
 **Answer:**
 
@@ -62,35 +135,33 @@ The third task asks which service is used to establish the VPN connection to HTB
 OpenVPN
 ```
 
-OpenVPN creates an encrypted VPN connection between the attack machine and the Hack The Box lab environment.
+The VPN connection allows the attacking machine to communicate with machines inside the HTB lab environment.
 
-After downloading the appropriate VPN configuration file, the connection can be established with:
+A typical connection can be established with:
 
 ```bash
 sudo openvpn <VPN_FILE>.ovpn
 ```
 
-Once the VPN connection is active, the target machine can be accessed over the HTB network.
+Once the connection is established, the target machine should become reachable.
 
 ---
 
-## 6. Task 4 — Testing Connectivity
+# Task 4 — Connectivity Testing
 
-Before scanning the target, connectivity can be tested using an ICMP echo request.
-
-The most common tool for this is:
+Before beginning enumeration, connectivity to the target can be verified using `ping`.
 
 ```bash
 ping <TARGET_IP>
 ```
 
-The expected response looks similar to:
+A successful response indicates that the target is reachable from the attacking machine.
+
+Example:
 
 ```text
 64 bytes from <TARGET_IP>: icmp_seq=1 ttl=... time=...
 ```
-
-This confirms that the target is reachable from the attacking machine.
 
 **Answer:**
 
@@ -100,97 +171,97 @@ ping
 
 ---
 
-## 7. Task 5 — Port Enumeration
+# Task 5 — Port Scanning
 
-The next step is to determine which ports and services are exposed by the target.
+After confirming connectivity, the next step is reconnaissance.
 
-The most common tool used for port scanning is **Nmap**.
-
-A basic scan can be performed with:
+Nmap is used to identify open ports on the target.
 
 ```bash
 nmap <TARGET_IP>
 ```
 
-Nmap scans the target for open ports and helps identify services that may be accessible.
+A scan of the Meow machine reveals an exposed service on:
 
-The result showed that **TCP port 23** was open.
+```text
+23/tcp
+```
+
+Port 23 is significant because it is traditionally associated with Telnet.
+
+For additional service information, Nmap can be used with service detection:
+
+```bash
+nmap -sV <TARGET_IP>
+```
+
+Example result:
+
+```text
+PORT   STATE SERVICE
+23/tcp open  telnet
+```
 
 ---
 
-## 8. Task 6 — Identifying the Service
+# Task 6 — Service Identification
 
-TCP port 23 is commonly associated with the **Telnet** protocol.
-
-The Nmap scan therefore identified Telnet running on the target.
-
-**Answer:**
+The service running on TCP port 23 is:
 
 ```text
 Telnet
 ```
 
-Telnet is a remote-access protocol that allows a user to interact with a remote system through a command-line interface.
+Telnet is a protocol that provides remote command-line access to another system.
 
-However, Telnet is considered insecure because it does not provide the encryption and security protections associated with SSH.
-
----
-
-## 9. Connecting to Telnet
-
-After identifying Telnet on port 23, the service can be accessed using the Telnet client:
+The service can be accessed using:
 
 ```bash
 telnet <TARGET_IP> 23
 ```
 
-The target responds with a Telnet login prompt.
-
-At this point, the next objective is to determine whether valid credentials can be used to authenticate.
+The appearance of a login prompt confirms that the Telnet service is accepting connections.
 
 ---
 
-## 10. Task 7 — Telnet Authentication
+# Task 7 — Telnet Authentication
 
-The HTB task asks which username can log into the target over Telnet using a blank password.
+The next step is to test the authentication mechanism exposed by the Telnet service.
 
-The username is:
+The credentials required by the machine are:
 
 ```text
-root
+Username: root
+Password: <blank>
 ```
 
-The password is left blank.
+After entering `root` as the username and submitting an empty password, a shell is obtained.
 
-After entering the username and submitting an empty password, access to the target system is obtained.
-
-This is a major security weakness because the **root account**, which has the highest level of privileges on a Linux system, is directly accessible through an exposed Telnet service without a password.
-
----
-
-## 11. Obtaining Root Access
-
-After successful authentication, the Telnet session provides a command-line shell on the target.
-
-The current user can be verified with:
+The current user can be verified using:
 
 ```bash
 whoami
 ```
 
-The output confirms:
+Expected output:
 
 ```text
 root
 ```
 
-This demonstrates that the obtained session has administrative privileges over the target.
+This confirms that the session has **root-level privileges**.
 
 ---
 
-## 12. Locating the Flag
+# Root Access
 
-The final task asks for the flag located in the root user's home directory.
+Obtaining a shell as `root` means the target has been compromised at the highest privilege level available on the Linux system.
+
+The current directory can be checked with:
+
+```bash
+pwd
+```
 
 The root user's home directory is:
 
@@ -198,153 +269,234 @@ The root user's home directory is:
 /root
 ```
 
-The contents of the directory can be viewed using:
+The contents can be enumerated with:
 
 ```bash
 ls /root
 ```
 
-The flag file can then be read with:
+---
+
+# Flag Retrieval
+
+The final objective is to retrieve the flag stored in the root user's home directory.
+
+The flag can be displayed using:
 
 ```bash
 cat /root/flag.txt
 ```
 
-The resulting output is the flag required by the HTB challenge.
-
-**Flag:**
+The output contains the flag required to complete the machine.
 
 ```text
-[INSERT YOUR HTB FLAG HERE]
+HTB{YOUR_FLAG_HERE}
 ```
 
-The actual flag should be copied directly from the target machine rather than manually entered into the report.
+> Replace the placeholder above with the actual flag obtained from your own HTB instance. Avoid publishing flags from active machines if Hack The Box's current rules prohibit doing so.
 
 ---
 
-## 13. Complete Attack Path
+# Attack Chain
 
-The complete attack chain for the Meow machine can be summarized as:
+The complete attack path can be represented as:
 
 ```text
-HTB Network
-     |
-     v
-Connect using OpenVPN
-     |
-     v
-Ping Target
-     |
-     v
-Nmap Scan
-     |
-     v
-TCP/23 Open
-     |
-     v
-Telnet Identified
-     |
-     v
-Connect using Telnet
-     |
-     v
-Username: root
-Password: blank
-     |
-     v
-Root Shell
-     |
-     v
-/root/flag.txt
-     |
-     v
-Flag Obtained
+                    ┌─────────────────┐
+                    │   HTB Network   │
+                    └────────┬────────┘
+                             │
+                             ▼
+                    ┌─────────────────┐
+                    │ Connectivity    │
+                    │     Test        │
+                    │     ping        │
+                    └────────┬────────┘
+                             │
+                             ▼
+                    ┌─────────────────┐
+                    │   Nmap Scan     │
+                    └────────┬────────┘
+                             │
+                             ▼
+                    ┌─────────────────┐
+                    │ TCP/23 Open     │
+                    │     Telnet      │
+                    └────────┬────────┘
+                             │
+                             ▼
+                    ┌─────────────────┐
+                    │ Telnet Login    │
+                    │ root / blank    │
+                    └────────┬────────┘
+                             │
+                             ▼
+                    ┌─────────────────┐
+                    │   Root Shell    │
+                    └────────┬────────┘
+                             │
+                             ▼
+                    ┌─────────────────┐
+                    │ /root/flag.txt  │
+                    └─────────────────┘
 ```
 
 ---
 
-## 14. Security Analysis
+# Security Analysis
 
-The Meow machine demonstrates several fundamental security weaknesses.
+## 1. Exposed Telnet Service
 
-### Exposed Telnet Service
+The primary attack surface is the Telnet service exposed on TCP port 23.
 
-Telnet is an outdated remote-access protocol. It does not provide the same secure encryption offered by SSH.
+Telnet is considered insecure for modern remote administration because it does not provide the strong encryption expected from protocols such as SSH.
 
-Exposing Telnet unnecessarily can allow attackers to interact with the remote system and potentially capture sensitive authentication information.
+### Risk
 
-### Blank Password
+An exposed Telnet service can potentially expose:
 
-The root account being accessible with a blank password represents an extremely serious authentication failure.
-
-A privileged account should never be configured without a strong authentication mechanism.
-
-### Direct Root Login
-
-Allowing direct remote login to the root account increases the impact of a successful compromise. An attacker who obtains access immediately receives full administrative privileges.
+* Authentication credentials
+* Commands
+* Session data
+* Sensitive information transmitted during the connection
 
 ---
 
-## 15. Recommended Security Controls
+## 2. Blank Password
 
-The vulnerabilities demonstrated by Meow could be mitigated by:
+The root account is accessible using a blank password.
 
-1. Disabling Telnet when it is not required.
-2. Using SSH instead of Telnet for remote administration.
-3. Setting strong passwords for all accounts.
-4. Never allowing blank passwords.
-5. Disabling direct remote root login.
-6. Restricting administrative services with firewall rules.
-7. Using key-based authentication for SSH where appropriate.
-8. Monitoring authentication attempts and remote-access activity.
+This represents a critical authentication weakness.
+
+A privileged account should never be configured without appropriate authentication controls.
 
 ---
 
-## 16. Conclusion
+## 3. Remote Root Access
 
-The Meow machine provides a simple introduction to the penetration-testing workflow.
+Allowing the root account to authenticate remotely significantly increases the potential impact of a compromise.
 
-The process began by connecting to the HTB environment and verifying connectivity to the target. Nmap was then used to enumerate the target and identify **TCP port 23**, which was running **Telnet**.
+Once an attacker obtains root access, they can potentially:
 
-After connecting to the Telnet service, the **root** account was found to be accessible using a blank password. This provided immediate root-level access to the Linux machine. The flag was then located in the root user's home directory and retrieved using the `cat` command.
+* Read sensitive files
+* Modify system configuration
+* Create accounts
+* Install software
+* Access other users' data
+* Modify or destroy system resources
 
-The main lesson from this machine is that **basic enumeration can quickly reveal serious security weaknesses**. An unnecessarily exposed remote-access service combined with weak authentication can result in complete system compromise.
+---
 
-### Key Commands
+# Mitigations
+
+The vulnerabilities demonstrated by this machine could be addressed using the following controls:
+
+### Disable Telnet
+
+If Telnet is not required, it should be disabled and removed from the system.
+
+### Use SSH
+
+For legitimate remote administration, SSH should be used instead of Telnet.
+
+```text
+Telnet  →  SSH
+```
+
+SSH provides encrypted communication and supports stronger authentication mechanisms.
+
+### Enforce Strong Authentication
+
+All privileged accounts should use strong, unique credentials.
+
+Blank passwords should never be permitted.
+
+### Restrict Root Login
+
+Direct remote authentication as `root` should be disabled where possible.
+
+### Network Segmentation
+
+Administrative services should be restricted to trusted networks or VPN connections.
+
+### Firewall Rules
+
+Only required services should be exposed, and access to administrative services should be restricted by source IP or network.
+
+---
+
+# Key Takeaways
+
+The Meow machine demonstrates several fundamental penetration-testing concepts:
+
+* **Reconnaissance** identifies the available attack surface.
+* **Port scanning** reveals exposed services.
+* **Service identification** helps determine how a service can be accessed.
+* **Authentication testing** can reveal serious configuration weaknesses.
+* **Privilege level verification** confirms the impact of successful access.
+* **Post-authentication enumeration** helps locate sensitive files such as flags.
+
+The most important lesson is that a system does not need a sophisticated software vulnerability to be compromised. **Poor service exposure and weak authentication can be enough to result in complete system access.**
+
+---
+
+# Conclusion
+
+The Meow machine provides a practical introduction to the basic penetration-testing methodology.
+
+The assessment began by establishing connectivity to the HTB environment and verifying communication with the target. Nmap was then used to identify the exposed **Telnet service on TCP port 23**.
+
+Further investigation showed that the service permitted authentication to the **root account using a blank password**. This resulted in immediate root-level shell access. The final flag was subsequently retrieved from `/root/flag.txt`.
+
+Although Meow is classified as a Very Easy machine, it demonstrates an important real-world security principle:
+
+> **An exposed service combined with weak authentication can provide an attacker with complete system access.**
+
+---
+
+# Commands Reference
 
 ```bash
+# Connect to HTB VPN
 sudo openvpn <VPN_FILE>.ovpn
-```
 
-```bash
+# Test connectivity
 ping <TARGET_IP>
-```
 
-```bash
+# Basic port scan
 nmap <TARGET_IP>
-```
 
-```bash
+# Service/version detection
+nmap -sV <TARGET_IP>
+
+# Connect to Telnet
 telnet <TARGET_IP> 23
-```
 
-```bash
+# Verify current user
 whoami
-```
 
-```bash
+# Display current directory
+pwd
+
+# List root directory
 ls /root
-```
 
-```bash
+# Read the flag
 cat /root/flag.txt
 ```
 
-### Final Result
+---
 
-**Initial access:** Telnet
-**Service:** TCP/23
-**Username:** root
-**Password:** Blank
-**Privilege:** Root
-**Final objective:** Retrieve `/root/flag.txt`
+## Disclaimer
+
+This write-up documents activities performed against a deliberately vulnerable Hack The Box training machine.
+
+The techniques described should only be used against systems for which you have explicit authorization to conduct security testing.
+
+---
+
+**Author:** Sachit Karki
+**Platform:** Hack The Box
+**Machine:** Meow
+**Difficulty:** Very Easy
+**OS:** Linux
