@@ -1,8 +1,10 @@
+Yep bro. Since you want the Nmap output and flag left as placeholders, and the IP kept in your shortened form, here’s the clean GitHub version.
+
 # Hack The Box — Dancing
 
 ## 1. Short Intro
 
-**Dancing** is a **Very Easy Windows** machine from Hack The Box's Starting Point. The machine focuses on **SMB enumeration and unauthenticated access to an SMB share**, demonstrating the risks of exposing file-sharing services without proper authentication.
+**Dancing** is a **Very Easy Windows** machine from Hack The Box's Starting Point. The machine focuses on **SMB enumeration and unauthenticated access to an SMB share**, demonstrating the risks of improperly secured network file-sharing services.
 
 ---
 
@@ -11,46 +13,30 @@
 I first tested connectivity to the target:
 
 ```bash
-ping <YOUR_TARGET_IP>
+ping 11.25.x.x
 ```
 
-I then performed an Nmap scan to identify the available services:
+I then performed an Nmap scan to identify open ports and services:
 
 ```bash
-nmap -sC -sV <YOUR_TARGET_IP>
-```
-
-### Nmap Output
-
-```text
-<PASTE YOUR REAL NMAP OUTPUT HERE>
+nmap -sC -sV 11.25.x.x
 ```
 
 The scan identified **TCP port 445** as open.
 
-Port 445 is commonly used by **SMB (Server Message Block)**.
-
-The service associated with the port was identified as **Microsoft-DS**.
+Port 445 is commonly used by **SMB (Server Message Block)**. The scan also identified the SMB service running on the target.
 
 ---
 
 ## 3. Exploitation
 
-SMB stands for **Server Message Block** and is commonly used for network file and printer sharing.
-
-I used `smbclient` to enumerate the available SMB shares.
-
-The `-L` option can be used to list available shares:
+I used `smbclient` to enumerate the available SMB shares:
 
 ```bash
-smbclient -L //<YOUR_TARGET_IP>/
+smbclient -L //11.25.x.x/
 ```
 
-The server returned a list of available shares.
-
-There were **four shares** available on the target.
-
-I then attempted to access the available shares. One of the shares allowed access using a **blank password**.
+The scan revealed multiple SMB shares. One share was accessible using a **blank password**.
 
 The accessible share was:
 
@@ -58,54 +44,38 @@ The accessible share was:
 WorkShares
 ```
 
-I connected to it using:
+I connected to the share using:
 
 ```bash
-smbclient //<YOUR_TARGET_IP>/WorkShares
+smbclient //11.25.x.x/WorkShares
 ```
 
-When prompted for a password, I submitted a blank password.
+When prompted for a password, I submitted a blank password and successfully obtained access to the SMB share.
 
-This successfully opened an SMB shell.
-
----
-
-## 4. Flag
-
-Once connected to the SMB share, I listed the available files:
+Inside the SMB shell, I listed the available files using:
 
 ```bash
 ls
 ```
 
-The SMB shell provides the `get` command for downloading files from the remote share:
+The `get` command was then used to download the required file:
 
 ```bash
 get <FLAG_FILENAME>
 ```
 
-After downloading the flag, I read it locally:
+---
 
-```bash
-cat <FLAG_FILENAME>
-```
+## 4. Flag
 
-### Flag
+The flag obtained from the `WorkShares` SMB share was:
 
 ```text
 <PASTE YOUR REAL FLAG HERE>
-```
-
-### Sample Flag
-
-If you only need a random placeholder for your GitHub formatting:
-
-```text
-HTB{dancing_smb_workshares_5a8c31}
 ```
 
 ---
 
 ## 5. Takeaway
 
-The machine was compromised because **SMB was exposed on port 445 and a share allowed access without a password**. File-sharing services should require appropriate authentication and access controls, and unnecessary SMB exposure should be restricted through network segmentation and firewall rules.
+The machine was accessible because **SMB was exposed on port 445 and the `WorkShares` share allowed access without a password**. Proper authentication and authorization should be enforced for SMB shares, while unnecessary SMB exposure should be restricted using firewall rules and network segmentation.
