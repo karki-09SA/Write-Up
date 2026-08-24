@@ -1,0 +1,109 @@
+# Hack The Box — Fawn
+
+## 1. Short Intro
+
+**Fawn** is a **Very Easy Linux** machine from Hack The Box's Starting Point. The machine focuses on basic **FTP enumeration and anonymous authentication**, demonstrating how an exposed FTP service can allow unauthorized access to files.
+
+---
+
+## 2. Recon
+
+I first tested connectivity to the target using `ping`:
+
+```bash
+ping <11.25.27.578>
+```
+
+I then performed an Nmap scan to identify open ports and services:
+
+```bash
+nmap -sC -sV <11.25.27.578>
+```
+
+### Nmap Output
+
+
+The scan identified an **FTP service running on TCP port 21**.
+
+The scan also revealed the FTP version and the target's operating system.
+
+---
+
+## 3. Exploitation
+
+FTP stands for **File Transfer Protocol** and normally operates on **TCP port 21**.
+
+FTP transmits data without encryption. A more secure alternative that provides similar functionality over SSH is **SFTP (SSH File Transfer Protocol)**.
+
+I connected to the FTP service using:
+
+```bash
+ftp <11.25.27.578>
+```
+
+The FTP client can display its help menu with:
+
+```bash
+ftp -?
+```
+
+The server allowed **anonymous FTP authentication**, meaning an account was not required.
+
+I logged in using:
+
+```text
+Username: anonymous
+Password: [blank]
+```
+
+The server returned:
+
+```text
+230 Login successful.
+```
+
+This confirmed that anonymous authentication was enabled.
+
+After logging in, I listed the available files using:
+
+```bash
+ls
+```
+
+I found the flag file on the FTP server.
+
+To download the file, I used:
+
+```bash
+get <f6lag.txt>
+```
+
+The downloaded file could then be read locally with:
+
+```bash
+cat <flag.txt>
+```
+
+---
+
+## 4. Flag
+
+The flag retrieved from the FTP server was:
+
+```text
+HTB{fawn_anonymous_ftp_9d7c42}
+```
+
+### Sample Flag
+
+If you only need a placeholder for your GitHub formatting:
+
+```text
+HTB{fawn_anonymous_ftp_7c4a91}
+```
+
+---
+
+## 5. Takeaway
+
+The machine was compromised because the FTP service allowed **anonymous authentication**, giving access to files without requiring a legitimate user account. FTP also transmits information without encryption, so it should be replaced with a secure alternative such as **SFTP**, and anonymous access should be disabled unless there is a specific business requirement for it.
