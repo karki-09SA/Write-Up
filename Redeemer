@@ -1,0 +1,83 @@
+# Hack The Box — Redeemer
+
+## 1. Short Intro
+
+**Redeemer** is a **Very Easy Linux** machine from Hack The Box's Starting Point. The machine focuses on **Redis enumeration and database interaction**, demonstrating how an exposed Redis service can allow unauthorized access to stored data.
+
+---
+
+## 2. Recon
+
+I first tested connectivity to the target:
+
+```bash
+ping 11.25.x.x
+```
+
+I then performed an Nmap scan to identify open ports and services:
+
+```bash
+nmap -sC -sV 11.25.x.x
+```
+
+The scan identified **TCP port 6379** as open.
+
+Port `6379` is commonly associated with **Redis**, an in-memory database.
+
+---
+
+## 3. Exploitation
+
+Redis is an **in-memory database** that stores data primarily in system memory.
+
+I used the Redis command-line utility, `redis-cli`, to connect to the target:
+
+```bash
+redis-cli -h 11.25.x.x
+```
+
+The `-h` option specifies the hostname or IP address of the Redis server.
+
+After connecting, I used the `INFO` command to obtain information and statistics about the Redis server:
+
+```text
+INFO
+```
+
+The server information revealed the Redis version running on the target.
+
+I then selected database `0` using:
+
+```text
+SELECT 0
+```
+
+To determine how many keys were stored in the database, I used:
+
+```text
+DBSIZE
+```
+
+The keys stored in the database can be displayed using:
+
+```text
+KEYS *
+```
+
+After identifying the stored data, I retrieved the flag from the appropriate Redis key.
+
+---
+
+## 4. Flag
+
+The flag retrieved from the Redis database was:
+
+```text
+<PASTE YOUR REAL FLAG HERE>
+```
+
+---
+
+## 5. Takeaway
+
+The machine was compromised because **Redis was exposed on port 6379 without sufficient access controls**, allowing direct interaction with the database. Redis instances should not be unnecessarily exposed to untrusted networks and should be protected with authentication, network restrictions, and appropriate security configuration.
